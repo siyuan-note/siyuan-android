@@ -1,8 +1,8 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 buildscript {
     ext {
-        siyuanVersionCode = 517
-        siyuanVersionName = "3.9.0-beta.6"
+        siyuanVersionCode = 518
+        siyuanVersionName = "3.9.0-beta.7"
     }
     repositories {
         maven { url = 'https://maven.aliyun.com/repository/google' }
