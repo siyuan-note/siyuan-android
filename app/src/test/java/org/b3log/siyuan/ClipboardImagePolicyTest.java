@@ -15,6 +15,18 @@ public final class ClipboardImagePolicyTest {
     private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 0, 0, 0, 13};
 
     @Test
+    public void onlyPermitsTheKernelOriginForInAppNavigation() {
+        final String origin = ClipboardImagePolicy.ORIGIN;
+        assertTrue(ClipboardImagePolicy.isLocalUrl(origin + "/"));
+        assertTrue(ClipboardImagePolicy.isLocalUrl(origin + "/check-auth?r=%2Fstage%2Fbuild%2Fmobile%2F"));
+        assertTrue(ClipboardImagePolicy.isLocalUrl(origin + "/stage/build/mobile/?id=123#editor"));
+        for (final String url : new String[]{null, "", "https://example.org/", "http://localhost:6806/",
+                "http://127.0.0.1:6807/", "https://127.0.0.1:6806/", "file:///local.html"}) {
+            assertFalse(ClipboardImagePolicy.isLocalUrl(url));
+        }
+    }
+
+    @Test
     public void acceptsOnlyTheLocalEditorPageAndExactOrigin() {
         final String origin = ClipboardImagePolicy.ORIGIN;
         final String mobile = "/stage/build/mobile/";

@@ -406,13 +406,14 @@ public class MainActivity extends AppCompatActivity implements com.blankj.utilco
             @Override
             public boolean shouldOverrideUrlLoading(final WebView view, final WebResourceRequest request) {
                 final Uri uri = request.getUrl();
-                final String url = uri.toString();
-                if (url.contains("127.0.0.1") && !url.contains("openExternal")) {
-                    view.loadUrl(url);
-                    return true;
+                if (ClipboardImagePolicy.isLocalUrl(uri.toString())
+                        && !uri.getQueryParameterNames().contains("openExternal")) {
+                    return false;
                 }
 
-                if (uri.getScheme().toLowerCase().startsWith("http")) {
+                final String scheme = uri.getScheme();
+                if (request.isForMainFrame()
+                        && ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))) {
                     Utils.openExternalUri(uri, MainActivity.this);
                 }
                 return true;
@@ -484,6 +485,10 @@ public class MainActivity extends AppCompatActivity implements com.blankj.utilco
 
             @Override
             public WebResourceResponse shouldInterceptRequest(final WebView view, final WebResourceRequest request) {
+                // 表单提交等导航不会经过 shouldOverrideUrlLoading。
+                if (request.isForMainFrame() && !ClipboardImagePolicy.isLocalUrl(request.getUrl().toString())) {
+                    return new WebResourceResponse("text/plain", "UTF-8", null);
+                }
                 final Map<String, String> headers = request.getRequestHeaders();
                 final String lowerCaseURL = request.getUrl().toString().toLowerCase();
                 if (lowerCaseURL.contains("youtube")) {

@@ -12,6 +12,10 @@ final class ClipboardImagePolicy {
     private ClipboardImagePolicy() {
     }
 
+    static boolean isLocalUrl(final String url) {
+        return localUri(url) != null;
+    }
+
     static boolean isLocalOrigin(final String url) {
         final URI uri = localUri(url);
         return uri != null && (uri.getRawPath().isEmpty() || "/".equals(uri.getRawPath()))
