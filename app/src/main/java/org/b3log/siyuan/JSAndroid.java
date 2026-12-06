@@ -340,13 +340,10 @@ public final class JSAndroid {
         try {
             final InputStream inputStream;
             if (uri.startsWith("assets/")) {
-                final String workspacePath = Mobile.getCurrentWorkspacePath();
-                final String assetAbsPath = Mobile.getAssetAbsPath(uri);
-                final File asset;
-                if (assetAbsPath.contains(workspacePath)) {
-                    asset = new File(workspacePath, assetAbsPath.substring(workspacePath.length() + 1));
-                } else {
-                    asset = new File(workspacePath, "data/" + URLDecoder.decode(uri, "UTF-8"));
+                final File asset = WorkspaceAssetPath.findFile(new File(Mobile.getCurrentWorkspacePath()),
+                        uri, Mobile::getAssetAbsPath);
+                if (asset == null) {
+                    return;
                 }
                 inputStream = new FileInputStream(asset);
             } else {
@@ -930,20 +927,10 @@ public final class JSAndroid {
 
         // Support opening assets through other apps on the Android https://github.com/siyuan-note/siyuan/issues/10657
         try {
-            final String workspacePath = Mobile.getCurrentWorkspacePath();
-            final String assetAbsPath = Mobile.getAssetAbsPath(url);
-            File asset;
-            if (assetAbsPath.contains(workspacePath)) {
-                asset = new File(workspacePath, assetAbsPath.substring(workspacePath.length() + 1));
-            } else {
-                final String decodedUrl = URLDecoder.decode(url, "UTF-8");
-                asset = new File(workspacePath, "data/" + decodedUrl);
-            }
-
-            if (!asset.exists()) {
-                Log.e("js", "File does not exist: " + asset.getAbsolutePath());
-                url = "http://127.0.0.1:6806/" + url;
-                Utils.openByDefaultBrowser(url, activity);
+            final File asset = WorkspaceAssetPath.findFile(new File(Mobile.getCurrentWorkspacePath()),
+                    url, Mobile::getAssetAbsPath);
+            if (asset == null) {
+                Utils.openByDefaultBrowser(ClipboardImagePolicy.ORIGIN + "/" + url, activity);
                 return;
             }
 
