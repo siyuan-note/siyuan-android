@@ -616,11 +616,11 @@ public class MainActivity extends AppCompatActivity implements com.blankj.utilco
         });
 
         jsAndroid = new JSAndroid(this);
-        webView.addJavascriptInterface(jsAndroid, "JSAndroid");
-        clipboardImageBridge.register(webView);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
         final WebSettings ws = webView.getSettings();
         ws.setJavaScriptEnabled(true);
+        EditorNativeBridge.register(webView, jsAndroid);
+        clipboardImageBridge.register(webView);
         ws.setDomStorageEnabled(true);
         ws.setCacheMode(WebSettings.LOAD_NO_CACHE);
         ws.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);

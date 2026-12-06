@@ -24,6 +24,10 @@
 -keep class com.zackratos.ultimatebarx.ultimatebarx.** { *; }
 -keep public class * extends androidx.fragment.app.Fragment { *; }
 
+-keepclassmembers class org.b3log.siyuan.JSAndroid {
+    @android.webkit.JavascriptInterface public <methods>;
+}
+
 -dontwarn org.bouncycastle.**
 -dontwarn org.conscrypt.**
 -dontwarn org.openjsse.**
