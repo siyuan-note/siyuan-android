@@ -63,6 +63,7 @@ import java.util.concurrent.Executors;
 public final class MarkdownActivity extends AppCompatActivity {
     private static final String ORIGIN = "https://siyuan-markdown.local";
     private static final String PAGE = ORIGIN + "/stage/build/markdown/index.html";
+    private static final String GRAPHVIZ_WORKER = ORIGIN + "/stage/build/markdown/graphviz-worker.js";
     // This queue outlives an Activity callback and serializes every provider write.
     private static final ExecutorService IO = Executors.newSingleThreadExecutor();
     private final ExecutorService treeIO = Executors.newSingleThreadExecutor();
@@ -289,7 +290,9 @@ public final class MarkdownActivity extends AppCompatActivity {
                 Map<String, String> headers = new HashMap<>();
                 headers.put("X-Content-Type-Options", "nosniff");
                 headers.put("Cache-Control", "no-store");
-                headers.put("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http: https:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'");
+                headers.put("Content-Security-Policy", GRAPHVIZ_WORKER.equals(uri.toString())
+                        ? "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'none'"
+                        : "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http: https:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" + "; worker-src " + GRAPHVIZ_WORKER);
                 result.setResponseHeaders(headers);
                 return result;
             }
