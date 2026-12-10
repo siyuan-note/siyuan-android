@@ -48,19 +48,23 @@ public class AndroidBug5497Workaround {
     private final View view;
     private final FrameLayout.LayoutParams frameLayoutParams;
     private final NavigationBarOverlay navigationOverlay = new NavigationBarOverlay();
+    private final TabletDisplayInsets tabletDisplayInsets = new TabletDisplayInsets();
 
     void resetNavigationOverlay() {
+        tabletDisplayInsets.reset();
         navigationOverlay.reset(view);
     }
 
     void enableNavigationOverlay(WebView webView) {
         navigationOverlay.enable(webView, view);
+        tabletDisplayInsets.enable(webView, view);
     }
 
     private void applyContentInsets(WindowInsetsCompat insets, boolean includeKeyboard) {
         final WebView webView = activity.findViewById(R.id.webView);
         if (webView != null && webView.getParent() == view) {
             navigationOverlay.apply(view, webView, insets, includeKeyboard);
+            tabletDisplayInsets.apply(view, webView, insets);
         } else {
             SystemBars.applyInsets(view, insets, Insets.NONE, includeKeyboard);
         }
@@ -82,7 +86,9 @@ public class AndroidBug5497Workaround {
         }
 
         view.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
-            if (right - left != oldRight - oldLeft) ViewCompat.requestApplyInsets(v);
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
+                ViewCompat.requestApplyInsets(v);
+            }
         });
 
         // 兼容旧逻辑
