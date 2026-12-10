@@ -2,7 +2,9 @@ package org.b3log.siyuan;
 
 import android.annotation.TargetApi;
 import android.content.res.Configuration;
+import android.graphics.Path;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.os.Build;
 import android.view.RoundedCorner;
 import android.view.View;
@@ -59,7 +61,7 @@ final class TabletDisplayInsets {
             }
         }
 
-        int topLeft = 0, topRight = 0, bottomLeft = 0, bottomRight = 0;
+        Corner topLeft = Corner.NONE, topRight = Corner.NONE, bottomLeft = Corner.NONE, bottomRight = Corner.NONE;
         final WindowInsets windowInsets = root.getRootWindowInsets();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && windowInsets != null
                 && configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
@@ -67,18 +69,19 @@ final class TabletDisplayInsets {
             final int contentRight = contentLeft + width;
             final int contentTop = location[1] + root.getPaddingTop();
             final int contentBottom = location[1] + root.getHeight() - root.getPaddingBottom();
-            topLeft = cornerInset(windowInsets, RoundedCorner.POSITION_TOP_LEFT, contentLeft, contentTop);
-            topRight = cornerInset(windowInsets, RoundedCorner.POSITION_TOP_RIGHT, contentRight, contentTop);
+            topLeft = readCorner(windowInsets, RoundedCorner.POSITION_TOP_LEFT, contentLeft, contentTop);
+            topRight = readCorner(windowInsets, RoundedCorner.POSITION_TOP_RIGHT, contentRight, contentTop);
             if (!insets.isVisible(WindowInsetsCompat.Type.ime())) {
-                bottomLeft = cornerInset(windowInsets, RoundedCorner.POSITION_BOTTOM_LEFT, contentLeft, contentBottom);
-                bottomRight = cornerInset(windowInsets, RoundedCorner.POSITION_BOTTOM_RIGHT, contentRight, contentBottom);
+                bottomLeft = readCorner(windowInsets, RoundedCorner.POSITION_BOTTOM_LEFT, contentLeft, contentBottom);
+                bottomRight = readCorner(windowInsets, RoundedCorner.POSITION_BOTTOM_RIGHT, contentRight, contentBottom);
             }
         }
 
         final Geometry geometry = topCutout == null
-                ? new Geometry(width, topLeft, topRight, bottomLeft, bottomRight, 0, 0, 0)
-                : new Geometry(width, 0, 0, 0, 0, topCutout.left - location[0] - left,
-                    topCutout.right - location[0] - left, root.getPaddingTop());
+                ? new Geometry(width, topLeft, topRight, bottomLeft, bottomRight, 0, 0, 0, "[]")
+                : new Geometry(width, Corner.NONE, Corner.NONE, Corner.NONE, Corner.NONE, topCutout.left - location[0] - left,
+                    topCutout.right - location[0] - left, root.getPaddingTop(),
+                    cutoutProfile(root, windowInsets, topCutout, location[0] + left));
         if (geometry.cutoutTop > 0) {
             root.setPadding(left, 0, right, root.getPaddingBottom());
         }
@@ -88,14 +91,50 @@ final class TabletDisplayInsets {
         }
     }
 
+    private static String cutoutProfile(View root, WindowInsets insets, Rect bounds, int contentLeft) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || insets == null) return "[]";
+        final int[] screen = new int[2];
+        root.getLocationOnScreen(screen);
+        if (screen[0] != 0 || screen[1] != 0) return "[]";
+        return readCutoutProfile(insets, bounds, contentLeft);
+    }
+
     @TargetApi(Build.VERSION_CODES.S)
-    private static int cornerInset(WindowInsets insets, int position, int x, int y) {
+    private static String readCutoutProfile(WindowInsets insets, Rect bounds, int contentLeft) {
+        final var cutout = insets.getDisplayCutout();
+        if (cutout == null || !bounds.equals(cutout.getBoundingRectTop())) return "[]";
+        final Path path = cutout.getCutoutPath();
+        if (path == null) return "[]";
+        final Path area = new Path();
+        final Path overlap = new Path();
+        final RectF occupied = new RectF();
+        final StringBuilder rows = new StringBuilder("[");
+        final int step = Math.max(1, bounds.height() / 12);
+        // 每项记录该高度及以下的最宽范围，前端可按控件上沿向下取最近的保守结果。
+        for (int top = bounds.top; top < bounds.bottom; top += step) {
+            area.reset();
+            area.addRect(bounds.left, top, bounds.right, bounds.bottom, Path.Direction.CW);
+            if (!overlap.op(path, area, Path.Op.INTERSECT)) return "[]";
+            if (overlap.isEmpty()) break;
+            overlap.computeBounds(occupied, true);
+            final int left = (int) Math.floor(occupied.left) - contentLeft;
+            final int right = (int) Math.ceil(occupied.right) - contentLeft;
+            if (right <= left) break;
+            if (rows.length() > 1) rows.append(',');
+            rows.append('[').append(top).append(',').append(left).append(',').append(right).append(']');
+        }
+        return rows.append(']').toString();
+    }
+
+    @TargetApi(Build.VERSION_CODES.S)
+    private static Corner readCorner(WindowInsets insets, int position, int x, int y) {
         final RoundedCorner corner = insets.getRoundedCorner(position);
-        if (corner == null) return 0;
+        if (corner == null) return Corner.NONE;
         final boolean top = position == RoundedCorner.POSITION_TOP_LEFT || position == RoundedCorner.POSITION_TOP_RIGHT;
         final boolean left = position == RoundedCorner.POSITION_TOP_LEFT || position == RoundedCorner.POSITION_BOTTOM_LEFT;
         final int vertical = top ? corner.getCenter().y - y : y - corner.getCenter().y;
-        return cornerInset(corner.getRadius(), left ? corner.getCenter().x - x : x - corner.getCenter().x, vertical);
+        final int horizontal = left ? corner.getCenter().x - x : x - corner.getCenter().x;
+        return horizontal > 0 && vertical > 0 ? new Corner(corner.getRadius(), horizontal, vertical) : Corner.NONE;
     }
 
     static int cornerInset(int radius, int horizontal, int vertical) {
@@ -105,12 +144,27 @@ final class TabletDisplayInsets {
         return Math.max(0, horizontal - arc);
     }
 
-    private record Geometry(int width, int topLeft, int topRight, int bottomLeft, int bottomRight,
-                            int cutoutLeft, int cutoutRight, int cutoutTop) {
+    private record Corner(int radius, int horizontal, int vertical) {
+        private static final Corner NONE = new Corner(0, 0, 0);
+
+        int inset() {
+            return cornerInset(radius, horizontal, vertical);
+        }
+
+        String coordinates() {
+            return "[" + radius + "," + horizontal + "," + vertical + "]";
+        }
+    }
+
+    private record Geometry(int width, Corner topLeft, Corner topRight, Corner bottomLeft, Corner bottomRight,
+                            int cutoutLeft, int cutoutRight, int cutoutTop, String cutoutProfile) {
         String script() {
-            return "dispatchEvent(new CustomEvent('siyuan-android-tablet-insets',{detail:["
-                    + width + "," + topLeft + "," + topRight + "," + bottomLeft + "," + bottomRight + ","
-                    + cutoutLeft + "," + cutoutRight + "," + cutoutTop + "]}))";
+            // 八个数组元素留给旧页面，新页面用圆弧几何和按钮边界计算留白。
+            return "dispatchEvent(new CustomEvent('siyuan-android-tablet-insets',{detail:Object.assign(["
+                    + width + "," + topLeft.inset() + "," + topRight.inset() + "," + bottomLeft.inset() + ","
+                    + bottomRight.inset() + "," + cutoutLeft + "," + cutoutRight + "," + cutoutTop
+                    + "],{corners:[" + topLeft.coordinates() + "," + topRight.coordinates() + ","
+                    + bottomLeft.coordinates() + "," + bottomRight.coordinates() + "],cutoutProfile:" + cutoutProfile + "})}))";
         }
     }
 }
