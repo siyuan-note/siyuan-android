@@ -112,6 +112,8 @@ dependencies {
     implementation 'androidx.lifecycle:lifecycle-process:2.6.2'
     implementation 'androidx.browser:browser:1.7.0'
     implementation 'androidx.webkit:webkit:1.14.0'
+    implementation 'androidx.window:window:1.5.1'
+    implementation 'androidx.window:window-java:1.5.1'
     implementation 'commons-io:commons-io:2.21.0'
     implementation 'com.blankj:utilcodex:1.31.1'
     implementation 'com.koushikdutta.async:androidasync:3.1.0'

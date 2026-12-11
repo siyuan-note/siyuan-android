@@ -139,6 +139,7 @@ public class MainActivity extends AppCompatActivity implements com.blankj.utilco
     private AlertDialog microphonePermissionDialog;
     private JSAndroid jsAndroid;
     private final ClipboardImageBridge clipboardImageBridge = new ClipboardImageBridge(this);
+    private FoldableLayout foldableLayout;
     private final AtomicBoolean bootNavigationCompleted = new AtomicBoolean(false);
     private final AtomicBoolean mainFrameRecoveryScheduled = new AtomicBoolean(false);
     private final AtomicBoolean webViewRecoveryInProgress = new AtomicBoolean(false);
@@ -206,6 +207,7 @@ public class MainActivity extends AppCompatActivity implements com.blankj.utilco
     @Override
     public void onConfigurationChanged(final Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        if (foldableLayout != null) foldableLayout.configurationChanged();
         Utils.logInfo("boot", "Change main activity configuration, process [" + android.os.Process.myPid()
                 + "], instance [" + System.identityHashCode(this) + "], task [" + getTaskId()
                 + "], configuration [" + Utils.formatInputConfiguration(newConfig) + "]");
@@ -268,6 +270,7 @@ public class MainActivity extends AppCompatActivity implements com.blankj.utilco
 
         // 初始化 UI 元素
         initUIElements();
+        foldableLayout = new FoldableLayout(this);
 
         // 拉起内核
         startKernel();
@@ -444,6 +447,7 @@ public class MainActivity extends AppCompatActivity implements com.blankj.utilco
                 if (keyboardWorkaround != null) keyboardWorkaround.enableNavigationOverlay(view);
                 if (null != url && url.contains("/stage/build/")) {
                     appStatusSyncEnabled = true;
+                    if (foldableLayout != null) foldableLayout.applyTo(view);
                 }
                 if (isReadyMainPage(url)) {
                     kernelBootCompleted = true;
@@ -1418,6 +1422,7 @@ public class MainActivity extends AppCompatActivity implements com.blankj.utilco
 
     @Override
     protected void onDestroy() {
+        if (foldableLayout != null) foldableLayout.close();
         clipboardImageBridge.close();
         Utils.logInfo("boot", "Destroy main activity, process [" + android.os.Process.myPid()
                 + "], instance [" + System.identityHashCode(this) + "], task [" + getTaskId()
