@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="boot_app_name">SiYuan</string>
+    <string name="boot_slogan">思考から洞察へ、エージェントとともに</string>
+    <string name="markdown_unsupported">Markdown ファイル（.md または .markdown）を選択してください</string>
+    <string name="markdown_editor">Markdown エディター</string>
+    <string name="markdown_load_error">Markdown エディターを読み込めません</string>
+    <string name="markdown_close">閉じる</string>
+    <string name="shortcut_shorthand">クイックメモ</string>
+    <string name="enter_your_text">テキストを入力して送信してください。内容は「設定 - ドキュメント - クイックメモのデフォルト保存場所」に保存されます</string>
+    <string name="submit">送信</string>
+    <string name="saved">✓</string>
+    <string name="saved_accessibility">保存しました</string>
+    <string name="add_to_home">ホーム画面に追加</string>
+    <string name="add_to_home_success">ホーム画面に追加しました</string>
+    <string name="add_to_home_failed">ホーム画面にショートカットを追加できませんでした。必要な権限を許可しているか確認してください</string>
+    <string name="paste">貼り付け</string>
+    <string name="adding_to_home">ホーム画面に追加しています。しばらくお待ちください...</string>
+    <string name="permission_request">権限のリクエスト</string>
+    <string name="microphone_permission_rationale">録音して現在のドキュメントに挿入するには、マイクへのアクセスが必要です</string>
+    <string name="microphone_permission_denied">マイクの権限が拒否されました</string>
+    <string name="microphone_permission_settings">マイクの権限がオフになっています。アプリの設定を開いて有効にしてください</string>
+    <string name="open_settings">設定を開く</string>
+    <string name="no_app_to_open_link">このリンクを開けるアプリがありません</string>
+</resources>
