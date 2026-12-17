@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="boot_app_name">思源筆記</string>
+    <string name="boot_slogan">從思考到洞見，與智能體同行</string>
+    <string name="markdown_unsupported">請選擇 Markdown 檔案（.md 或 .markdown）</string>
+    <string name="markdown_editor">Markdown 編輯器</string>
+    <string name="markdown_load_error">無法載入 Markdown 編輯器</string>
+    <string name="markdown_close">關閉</string>
+    <string name="shortcut_shorthand">閃念速記</string>
+    <string name="enter_your_text">請輸入文字，提交後內容會儲存到「設定 - 文件 - 新增閃念速記的預設存放路徑」</string>
+    <string name="submit">提交</string>
+    <string name="saved">✓</string>
+    <string name="saved_accessibility">已儲存</string>
+    <string name="add_to_home">新增到主畫面</string>
+    <string name="add_to_home_success">已將捷徑新增到主畫面</string>
+    <string name="add_to_home_failed">無法將捷徑新增到主畫面，請確認已授予相關權限</string>
+    <string name="paste">貼上</string>
+    <string name="adding_to_home">正在將捷徑新增到主畫面，請稍候...</string>
+    <string name="permission_request">權限要求</string>
+    <string name="microphone_permission_rationale">需要麥克風權限才能錄音並插入目前文件</string>
+    <string name="microphone_permission_denied">麥克風權限已被拒絕</string>
+    <string name="microphone_permission_settings">麥克風權限已停用，請在應用程式設定中啟用</string>
+    <string name="open_settings">開啟設定</string>
+    <string name="no_app_to_open_link">沒有可以開啟此連結的應用程式</string>
+</resources>

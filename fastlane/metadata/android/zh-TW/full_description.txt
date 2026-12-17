@@ -1,0 +1,49 @@
+思源筆記是一個開源、隱私優先、可自行架設的知識工作空間，讓人與智能體在這裡協作。
+
+<h3>特色</h3>
+大部分功能免費，商業用途也一樣
+<ul>
+<li>內容區塊
+<ul>
+<li>區塊引用和雙向連結</li>
+<li>自訂屬性</li>
+<li>SQL 查詢嵌入</li>
+<li>協定 <code>siyuan://</code></li>
+</ul>
+</li>
+<li>編輯器
+<ul>
+<li>Block 風格</li>
+<li>Markdown 所見即所得</li>
+<li>列表大綱</li>
+<li>區塊縮放聚焦</li>
+<li>區塊橫向排版</li>
+<li>百萬字大文件編輯</li>
+<li>數學公式、圖表、流程圖、甘特圖、時序圖、五線譜等</li>
+<li>網頁剪藏</li>
+<li>PDF 標註雙向連結</li>
+</ul>
+</li>
+<li>匯出
+<ul>
+<li>引用區塊和嵌入區塊</li>
+<li>附 assets 資料夾的標準 Markdown</li>
+<li>PDF、Word 和 HTML</li>
+<li>複製到微信公眾號、知乎和語雀</li>
+</ul>
+</li>
+<li>資料庫
+<ul>
+<li>表格檢視</li>
+</ul>
+</li>
+<li>間隔重複</li>
+<li>範本片段</li>
+<li>JavaScript/CSS 代碼片段</li>
+<li>Android/iOS App</li>
+<li>Docker 部署</li>
+<li>API</li>
+<li>社群集市</li>
+</ul>
+
+部分功能需要付費會員才能使用，詳情請參考定價。
