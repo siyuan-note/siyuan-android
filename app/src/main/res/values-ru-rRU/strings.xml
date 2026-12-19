@@ -22,4 +22,7 @@
     <string name="microphone_permission_settings">Доступ к микрофону отключён. Разрешите его в настройках приложения</string>
     <string name="open_settings">Открыть настройки</string>
     <string name="no_app_to_open_link">Нет приложения для открытия этой ссылки</string>
+    <string name="workspace_choice">Выберите рабочее пространство</string>
+    <string name="workspace_recent">Последнее</string>
+    <string name="workspace_choice_error">Не удалось открыть рабочее пространство</string>
 </resources>

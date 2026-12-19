@@ -61,6 +61,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -208,6 +209,7 @@ public class MainActivity extends AppCompatActivity implements com.blankj.utilco
     public void onConfigurationChanged(final Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         if (foldableLayout != null) foldableLayout.configurationChanged();
+        if (workspaceChooser != null) workspaceChooser.refreshTheme();
         Utils.logInfo("boot", "Change main activity configuration, process [" + android.os.Process.myPid()
                 + "], instance [" + System.identityHashCode(this) + "], task [" + getTaskId()
                 + "], configuration [" + Utils.formatInputConfiguration(newConfig) + "]");
@@ -1086,13 +1088,37 @@ public class MainActivity extends AppCompatActivity implements com.blankj.utilco
         }
     };
 
+    private WorkspaceChooser workspaceChooser;
+    // 主线程在进入后台启动任务前占位，避免 Activity 重建时并发拉起内核。
+    private static boolean kernelStarting;
+
     private void bootKernel() {
-        if (Mobile.isHttpServing()) {
-            Log.i("kernel", "Kernel HTTP server is running");
+        if (isFinishing() || isDestroyed()) return;
+        if (kernelStarting || Mobile.isHttpServing()) {
             bootIndex();
             return;
         }
+        final File directory = getExternalFilesDir(null);
+        if (directory == null) {
+            Utils.logInfo("kernel", "External files directory is unavailable");
+            Toast.makeText(this, R.string.workspace_choice_error, Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+        workspaceChooser = new WorkspaceChooser(this, directory.getAbsolutePath());
+        workspaceChooser.show(() -> {
+            workspaceChooser = null;
+            if (isFinishing() || isDestroyed()) return;
+            if (kernelStarting || Mobile.isHttpServing()) {
+                bootIndex();
+                return;
+            }
+            kernelStarting = true;
+            bootLocalKernel(directory.getAbsolutePath());
+        });
+    }
 
+    private void bootLocalKernel(final String workspaceBaseDir) {
         try {
             new Thread(() -> {
                 final String channel = Utils.getChannel(this.getPackageManager());
@@ -1101,7 +1127,6 @@ public class MainActivity extends AppCompatActivity implements com.blankj.utilco
                 }
 
                 final String appDir = getFilesDir().getAbsolutePath() + "/app";
-                final String workspaceBaseDir = getExternalFilesDir(null).getAbsolutePath();
                 final String timezone = TimeZone.getDefault().getID();
                 final String localIPs = Utils.getLANIPAddressList(this);
                 final String langCode = Utils.getLanguage();
@@ -1114,6 +1139,7 @@ public class MainActivity extends AppCompatActivity implements com.blankj.utilco
                                 "/UA " + userAgent);
             }).start();
         } catch (final Exception e) {
+            kernelStarting = false;
             Utils.logError("kernel", "boot kernel failed", e);
             return;
         }
@@ -1256,6 +1282,10 @@ public class MainActivity extends AppCompatActivity implements com.blankj.utilco
     }
 
     private void goBack() {
+        if (workspaceChooser != null) {
+            moveTaskToBack(true);
+            return;
+        }
         webView.evaluateJavascript("javascript:window.goBack ? window.goBack() : window.history.back()", null);
     }
 

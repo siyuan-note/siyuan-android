@@ -22,4 +22,7 @@
     <string name="microphone_permission_settings">Microphone permission is disabled. Open app settings to enable it</string>
     <string name="open_settings">Open settings</string>
     <string name="no_app_to_open_link">No app can open this link</string>
+    <string name="workspace_choice">Choose a workspace</string>
+    <string name="workspace_recent">Last used</string>
+    <string name="workspace_choice_error">Unable to open this workspace</string>
 </resources>

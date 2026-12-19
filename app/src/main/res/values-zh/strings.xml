@@ -22,4 +22,7 @@
     <string name="microphone_permission_settings">麦克风权限已被禁用，请在应用设置中启用</string>
     <string name="open_settings">打开设置</string>
     <string name="no_app_to_open_link">没有应用可以打开此链接</string>
+    <string name="workspace_choice">选择工作空间</string>
+    <string name="workspace_recent">上次使用</string>
+    <string name="workspace_choice_error">无法打开此工作空间</string>
 </resources>

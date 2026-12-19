@@ -22,4 +22,7 @@
     <string name="microphone_permission_settings">マイクの権限がオフになっています。アプリの設定を開いて有効にしてください</string>
     <string name="open_settings">設定を開く</string>
     <string name="no_app_to_open_link">このリンクを開けるアプリがありません</string>
+    <string name="workspace_choice">ワークスペースを選択</string>
+    <string name="workspace_recent">前回使用</string>
+    <string name="workspace_choice_error">ワークスペースを開けません</string>
 </resources>
