@@ -25,4 +25,5 @@
     <string name="workspace_choice">Choose a workspace</string>
     <string name="workspace_recent">Last used</string>
     <string name="workspace_choice_error">Unable to open this workspace</string>
+    <string name="workspace_reload">Reload</string>
 </resources>

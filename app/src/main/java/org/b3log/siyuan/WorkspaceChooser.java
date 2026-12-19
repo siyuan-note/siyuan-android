@@ -57,7 +57,7 @@ final class WorkspaceChooser {
 
     void show(Runnable onReady) {
         this.onReady = onReady;
-        load();
+        load(true);
     }
 
     static final class Choice {
@@ -79,25 +79,29 @@ final class WorkspaceChooser {
         return result;
     }
 
-    private void load() {
+    // 只有首次探测返回空列表时可以直接启动。用户选择失败后必须重新选择。
+    private void load(boolean initial) {
+        selecting = true;
         new Thread(() -> {
             try {
                 final List<Choice> loaded = parseChoices(Mobile.workspaceChoices("android", base));
-                activity.runOnUiThread(() -> {
-                    if (activity.isFinishing() || activity.isDestroyed()) return;
-                    choices = loaded;
-                    selecting = false;
-                    if (choices.isEmpty()) {
-                        finish();
-                    } else {
-                        refreshTheme();
-                    }
-                });
+                activity.runOnUiThread(() -> showChoices(loaded, initial));
             } catch (JSONException error) {
                 Utils.logError("kernel", "invalid workspace choices", error);
-                activity.runOnUiThread(this::finish);
+                activity.runOnUiThread(() -> showChoices(new ArrayList<>(), false));
             }
         }).start();
+    }
+
+    private void showChoices(List<Choice> loaded, boolean initial) {
+        if (activity.isFinishing() || activity.isDestroyed()) return;
+        choices = loaded;
+        selecting = false;
+        if (initial && choices.isEmpty()) {
+            finish();
+        } else {
+            refreshTheme();
+        }
     }
 
     private void choose(String name) {
@@ -111,7 +115,7 @@ final class WorkspaceChooser {
                     finish();
                 } else {
                     Toast.makeText(activity, R.string.workspace_choice_error, Toast.LENGTH_SHORT).show();
-                    load();
+                    load(false);
                 }
             });
         }).start();
@@ -143,7 +147,7 @@ final class WorkspaceChooser {
     }
 
     void refreshTheme() {
-        if (choices == null || choices.isEmpty()) return;
+        if (choices == null) return;
         removePage();
         final Configuration config = activity.getResources().getConfiguration();
         final boolean dark = (config.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
@@ -175,6 +179,23 @@ final class WorkspaceChooser {
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         params.topMargin = dp(32);
         content.addView(list, params);
+        if (choices.isEmpty()) {
+            final TextView error = new TextView(activity);
+            error.setText(R.string.workspace_choice_error);
+            error.setGravity(Gravity.CENTER);
+            error.setPadding(dp(16), dp(20), dp(16), 0);
+            error.setTextColor(dark ? 0xfff2f3f5 : 0xff1a1b20);
+            list.addView(error, -1, -2);
+            final android.widget.Button retry = new android.widget.Button(activity);
+            retry.setText(R.string.workspace_reload);
+            retry.setTextColor(accent);
+            retry.setMinimumHeight(dp(56));
+            retry.setBackgroundResource(android.R.drawable.list_selector_background);
+            retry.setOnClickListener(v -> {
+                if (!selecting) load(false);
+            });
+            list.addView(retry, -1, -2);
+        }
         for (int i = 0; i < choices.size(); i++) {
             final Choice choice = choices.get(i);
             if (i > 0) {
