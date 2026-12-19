@@ -26,4 +26,5 @@
     <string name="workspace_recent">前回使用</string>
     <string name="workspace_choice_error">ワークスペースを開けません</string>
     <string name="workspace_reload">再読み込み</string>
+    <string name="workspace_default">デフォルトのワークスペースを使用</string>
 </resources>

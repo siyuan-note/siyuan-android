@@ -26,4 +26,5 @@
     <string name="workspace_recent">Последнее</string>
     <string name="workspace_choice_error">Не удалось открыть рабочее пространство</string>
     <string name="workspace_reload">Загрузить снова</string>
+    <string name="workspace_default">Использовать рабочее пространство по умолчанию</string>
 </resources>

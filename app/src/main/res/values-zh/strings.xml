@@ -26,4 +26,5 @@
     <string name="workspace_recent">上次使用</string>
     <string name="workspace_choice_error">无法打开此工作空间</string>
     <string name="workspace_reload">重新加载</string>
+    <string name="workspace_default">使用默认工作空间</string>
 </resources>

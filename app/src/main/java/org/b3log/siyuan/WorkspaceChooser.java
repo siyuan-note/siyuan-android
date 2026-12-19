@@ -23,6 +23,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -39,6 +40,7 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 import mobile.Mobile;
 
@@ -104,11 +106,11 @@ final class WorkspaceChooser {
         }
     }
 
-    private void choose(String name) {
+    private void choose(BooleanSupplier select) {
         if (selecting) return;
         selecting = true;
         new Thread(() -> {
-            final boolean saved = Mobile.chooseWorkspace("android", base, name);
+            final boolean saved = select.getAsBoolean();
             activity.runOnUiThread(() -> {
                 if (activity.isFinishing() || activity.isDestroyed()) return;
                 if (saved) {
@@ -144,6 +146,18 @@ final class WorkspaceChooser {
         shape.setColor(color);
         shape.setCornerRadius(dp(radius));
         return shape;
+    }
+
+    private void addRecoveryAction(LinearLayout list, int label, int accent, Runnable action) {
+        final Button button = new Button(activity);
+        button.setText(label);
+        button.setTextColor(accent);
+        button.setMinimumHeight(dp(56));
+        button.setBackgroundResource(android.R.drawable.list_selector_background);
+        button.setOnClickListener(v -> {
+            if (!selecting) action.run();
+        });
+        list.addView(button, -1, -2);
     }
 
     void refreshTheme() {
@@ -186,15 +200,9 @@ final class WorkspaceChooser {
             error.setPadding(dp(16), dp(20), dp(16), 0);
             error.setTextColor(dark ? 0xfff2f3f5 : 0xff1a1b20);
             list.addView(error, -1, -2);
-            final android.widget.Button retry = new android.widget.Button(activity);
-            retry.setText(R.string.workspace_reload);
-            retry.setTextColor(accent);
-            retry.setMinimumHeight(dp(56));
-            retry.setBackgroundResource(android.R.drawable.list_selector_background);
-            retry.setOnClickListener(v -> {
-                if (!selecting) load(false);
-            });
-            list.addView(retry, -1, -2);
+            addRecoveryAction(list, R.string.workspace_default, accent,
+                    () -> choose(() -> Mobile.chooseDefaultWorkspace("android", base)));
+            addRecoveryAction(list, R.string.workspace_reload, accent, () -> load(false));
         }
         for (int i = 0; i < choices.size(); i++) {
             final Choice choice = choices.get(i);
@@ -211,7 +219,7 @@ final class WorkspaceChooser {
             row.setMinimumHeight(dp(68));
             row.setFocusable(true);
             row.setBackgroundResource(android.R.drawable.list_selector_background);
-            row.setOnClickListener(v -> choose(choice.name));
+            row.setOnClickListener(v -> choose(() -> Mobile.chooseWorkspace("android", base, choice.name)));
             final ImageView folder = new ImageView(activity);
             folder.setImageResource(R.drawable.workspace_folder);
             folder.setColorFilter(accent);
