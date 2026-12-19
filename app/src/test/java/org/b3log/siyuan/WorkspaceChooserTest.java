@@ -20,16 +20,21 @@ package org.b3log.siyuan;
 import org.json.JSONException;
 import org.junit.Test;
 
-import java.util.Arrays;
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class WorkspaceChooserTest {
     @Test
-    public void preservesRecentOrderAndUnicode() throws JSONException {
-        assertEquals(Arrays.asList("笔记 + 1", "A & B"),
-                WorkspaceChooser.parseNames("[\"笔记 + 1\",\"A & B\"]"));
-        assertTrue(WorkspaceChooser.parseNames("[]").isEmpty());
+    public void preservesGroupedNamesAndExplicitRecentMarker() throws JSONException {
+        final List<WorkspaceChooser.Choice> choices = WorkspaceChooser.parseChoices(
+                "[{\"name\":\"组一/笔记 + 1\",\"recent\":false},{\"name\":\"A & B/笔记 + 1\",\"recent\":true}]");
+        assertEquals("组一/笔记 + 1", choices.get(0).name);
+        assertFalse(choices.get(0).recent);
+        assertEquals("A & B/笔记 + 1", choices.get(1).name);
+        assertTrue(choices.get(1).recent);
+        assertTrue(WorkspaceChooser.parseChoices("[]").isEmpty());
     }
 }

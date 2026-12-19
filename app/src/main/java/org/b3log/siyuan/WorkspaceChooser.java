@@ -35,6 +35,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import org.json.JSONArray;
 import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +46,7 @@ final class WorkspaceChooser {
     private final MainActivity activity;
     private final String base;
     private ScrollView page;
-    private List<String> names;
+    private List<Choice> choices;
     private Runnable onReady;
     private boolean selecting;
 
@@ -59,11 +60,21 @@ final class WorkspaceChooser {
         load();
     }
 
-    static List<String> parseNames(String json) throws JSONException {
+    static final class Choice {
+        final String name;
+        final boolean recent;
+
+        Choice(JSONObject item) throws JSONException {
+            name = item.getString("name");
+            recent = item.getBoolean("recent");
+        }
+    }
+
+    static List<Choice> parseChoices(String json) throws JSONException {
         final JSONArray array = new JSONArray(json);
-        final List<String> result = new ArrayList<>();
+        final List<Choice> result = new ArrayList<>();
         for (int i = 0; i < array.length(); i++) {
-            result.add(array.getString(i));
+            result.add(new Choice(array.getJSONObject(i)));
         }
         return result;
     }
@@ -71,12 +82,12 @@ final class WorkspaceChooser {
     private void load() {
         new Thread(() -> {
             try {
-                final List<String> choices = parseNames(Mobile.workspaceChoices("android", base));
+                final List<Choice> loaded = parseChoices(Mobile.workspaceChoices("android", base));
                 activity.runOnUiThread(() -> {
                     if (activity.isFinishing() || activity.isDestroyed()) return;
-                    names = choices;
+                    choices = loaded;
                     selecting = false;
-                    if (names.isEmpty()) {
+                    if (choices.isEmpty()) {
                         finish();
                     } else {
                         refreshTheme();
@@ -132,7 +143,7 @@ final class WorkspaceChooser {
     }
 
     void refreshTheme() {
-        if (names == null || names.isEmpty()) return;
+        if (choices == null || choices.isEmpty()) return;
         removePage();
         final Configuration config = activity.getResources().getConfiguration();
         final boolean dark = (config.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
@@ -164,8 +175,8 @@ final class WorkspaceChooser {
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         params.topMargin = dp(32);
         content.addView(list, params);
-        for (int i = 0; i < names.size(); i++) {
-            final String name = names.get(i);
+        for (int i = 0; i < choices.size(); i++) {
+            final Choice choice = choices.get(i);
             if (i > 0) {
                 final View divider = new View(activity);
                 divider.setBackgroundColor(dark ? 0xff414348 : 0xffe2e4e9);
@@ -179,18 +190,18 @@ final class WorkspaceChooser {
             row.setMinimumHeight(dp(68));
             row.setFocusable(true);
             row.setBackgroundResource(android.R.drawable.list_selector_background);
-            row.setOnClickListener(v -> choose(name));
+            row.setOnClickListener(v -> choose(choice.name));
             final ImageView folder = new ImageView(activity);
             folder.setImageResource(R.drawable.workspace_folder);
             folder.setColorFilter(accent);
             row.addView(folder, dp(24), dp(24));
             final TextView label = new TextView(activity);
-            label.setText(name);
+            label.setText(choice.name);
             label.setTextSize(17);
             label.setTextColor(dark ? 0xfff2f3f5 : 0xff1a1b20);
             label.setPaddingRelative(dp(16), 0, dp(8), 0);
             row.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
-            if (i == 0) {
+            if (choice.recent) {
                 final TextView recent = new TextView(activity);
                 recent.setText(R.string.workspace_recent);
                 recent.setTextSize(12);
