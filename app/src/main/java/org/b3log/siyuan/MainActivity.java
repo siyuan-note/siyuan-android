@@ -139,6 +139,10 @@ public class MainActivity extends AppCompatActivity implements com.blankj.utilco
     private PermissionRequest pendingAudioPermissionRequest;
     private AlertDialog microphonePermissionDialog;
     private JSAndroid jsAndroid;
+    private boolean reviewFullscreen;
+    private Runnable restoreReviewBar;
+    private Runnable restoreVideoBars;
+
     private final ClipboardImageBridge clipboardImageBridge = new ClipboardImageBridge(this);
     private FoldableLayout foldableLayout;
     private final AtomicBoolean bootNavigationCompleted = new AtomicBoolean(false);
@@ -430,6 +434,7 @@ public class MainActivity extends AppCompatActivity implements com.blankj.utilco
                 if (view != webView) {
                     return;
                 }
+                setReviewFullscreen(false);
                 clipboardImageBridge.navigating(view);
                 if (keyboardWorkaround != null) keyboardWorkaround.resetNavigationOverlay();
                 if (isMainPageNavigation(url)) {
@@ -511,7 +516,6 @@ public class MainActivity extends AppCompatActivity implements com.blankj.utilco
         webView.setWebChromeClient(new WebChromeClient() {
             private View mCustomView;
             private WebChromeClient.CustomViewCallback mCustomViewCallback;
-            private Runnable restoreSystemBars;
 
             @Override
             public void onShowCustomView(final View view, final WebChromeClient.CustomViewCallback callback) {
@@ -521,7 +525,7 @@ public class MainActivity extends AppCompatActivity implements com.blankj.utilco
                 }
 
                 mCustomView = view;
-                restoreSystemBars = SystemBars.hideForVideo(MainActivity.this);
+                restoreVideoBars = SystemBars.hideForVideo(MainActivity.this);
                 mCustomViewCallback = callback;
 
                 final FrameLayout decor = (FrameLayout) getWindow().getDecorView();
@@ -538,8 +542,9 @@ public class MainActivity extends AppCompatActivity implements com.blankj.utilco
                 final FrameLayout decor = (FrameLayout) getWindow().getDecorView();
                 decor.removeView(mCustomView);
                 mCustomView = null;
-                restoreSystemBars.run();
-                restoreSystemBars = null;
+                restoreVideoBars.run();
+                restoreVideoBars = null;
+                setReviewFullscreen(reviewFullscreen);
                 mCustomViewCallback.onCustomViewHidden();
                 mCustomViewCallback = null;
             }
@@ -1448,6 +1453,22 @@ public class MainActivity extends AppCompatActivity implements com.blankj.utilco
             Utils.logError("boot", "check version failed", e);
         }
         return ret;
+    }
+
+    boolean isReviewFullscreen() {
+        return reviewFullscreen;
+    }
+
+    void setReviewFullscreen(boolean enabled) {
+        reviewFullscreen = enabled;
+        // 视频全屏期间保留原来的状态栏快照，退出视频后再处理复习状态的变化。
+        if (restoreVideoBars != null) return;
+        if (enabled && restoreReviewBar == null) {
+            restoreReviewBar = SystemBars.hideForReview(this);
+        } else if (!enabled && restoreReviewBar != null) {
+            restoreReviewBar.run();
+            restoreReviewBar = null;
+        }
     }
 
     @Override

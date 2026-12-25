@@ -20,6 +20,7 @@ package org.b3log.siyuan;
 import android.app.Activity;
 import android.graphics.Color;
 import android.os.Build;
+import android.view.RoundedCorner;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -67,6 +68,14 @@ final class SystemBars {
     }
 
     static Runnable hideForVideo(Activity activity) {
+        return hide(activity, WindowInsetsCompat.Type.systemBars());
+    }
+
+    static Runnable hideForReview(Activity activity) {
+        return hide(activity, WindowInsetsCompat.Type.statusBars());
+    }
+
+    private static Runnable hide(Activity activity, int types) {
         final Window window = activity.getWindow();
         final WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
         final WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(window.getDecorView());
@@ -75,15 +84,32 @@ final class SystemBars {
                 WindowInsetsCompat.Type.captionBar()}) {
             if (insets == null || insets.isVisible(type)) visibleTypes |= type;
         }
-        final int restoreVisibleTypes = visibleTypes;
+        final int restoreVisibleTypes = visibleTypes & types;
         final int behavior = controller.getSystemBarsBehavior();
         controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-        controller.hide(WindowInsetsCompat.Type.systemBars());
+        controller.hide(types);
         return () -> {
             controller.setSystemBarsBehavior(behavior);
             controller.show(restoreVisibleTypes);
-            controller.hide(WindowInsetsCompat.Type.systemBars() & ~restoreVisibleTypes);
+            controller.hide(types & ~restoreVisibleTypes);
         };
+    }
+
+    static void avoidTopCorners(View view) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || view.getRootWindowInsets() == null) return;
+        // 隐藏状态栏后，顶部两角的按钮仍要避开圆角。保留屏幕开孔或侧边导航栏已有的更大留白。
+        final var insets = view.getRootWindowInsets();
+        final RoundedCorner left = insets.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT);
+        final RoundedCorner right = insets.getRoundedCorner(RoundedCorner.POSITION_TOP_RIGHT);
+        final int top = view.getPaddingTop();
+        view.setPadding(Math.max(view.getPaddingLeft(), cornerInset(left == null ? 0 : left.getRadius(), top)),
+                top, Math.max(view.getPaddingRight(), cornerInset(right == null ? 0 : right.getRadius(), top)),
+                view.getPaddingBottom());
+    }
+
+    static int cornerInset(int radius, int top) {
+        if (top >= radius) return 0;
+        return radius - (int) Math.sqrt(top * (2 * radius - top));
     }
 
     static void fitContent(Activity activity) {

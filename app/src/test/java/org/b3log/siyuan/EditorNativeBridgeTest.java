@@ -37,6 +37,21 @@ public final class EditorNativeBridgeTest {
         verify(implementation).setWebViewFocusable(true);
     }
 
+    @Test
+    public void dispatchesReviewFullscreenOnlyWithBooleanArguments() {
+        final JSAndroid implementation = mock(JSAndroid.class);
+        final EditorNativeBridge bridge = new EditorNativeBridge(implementation);
+        final String capability = capability(bridge);
+        bridge.invoke(capability, "setReviewFullscreen", "[1]");
+        verifyNoInteractions(implementation);
+        when(implementation.supportsReviewFullscreen()).thenReturn(true);
+        assertEquals("[true]", bridge.invoke(capability, "supportsReviewFullscreen", "[]"));
+        bridge.invoke(capability, "setReviewFullscreen", "[true]");
+        bridge.invoke(capability, "setReviewFullscreen", "[false]");
+        verify(implementation).setReviewFullscreen(true);
+        verify(implementation).setReviewFullscreen(false);
+    }
+
     private static String capability(final EditorNativeBridge bridge) {
         final var matcher = Pattern.compile("const capability = \"([0-9a-f-]+)\";").matcher(bridge.bootstrap());
         assertTrue(matcher.find());

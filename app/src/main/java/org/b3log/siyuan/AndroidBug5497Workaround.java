@@ -65,6 +65,9 @@ public class AndroidBug5497Workaround {
         if (webView != null && webView.getParent() == view) {
             navigationOverlay.apply(view, webView, insets, includeKeyboard);
             tabletDisplayInsets.apply(view, webView, insets);
+            if (activity instanceof MainActivity main && main.isReviewFullscreen()) {
+                SystemBars.avoidTopCorners(view);
+            }
         } else {
             SystemBars.applyInsets(view, insets, Insets.NONE, includeKeyboard);
         }

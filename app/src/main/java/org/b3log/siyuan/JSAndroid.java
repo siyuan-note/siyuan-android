@@ -975,6 +975,18 @@ public final class JSAndroid {
     }
 
     @JavascriptInterface
+    public boolean supportsReviewFullscreen() {
+        return !Utils.isTablet(activity);
+    }
+
+    @JavascriptInterface
+    public void setReviewFullscreen(final boolean enabled) {
+        activity.runOnUiThread(() -> {
+            if (!enabled || supportsReviewFullscreen()) activity.setReviewFullscreen(enabled);
+        });
+    }
+
+    @JavascriptInterface
     public void changeStatusBarColor(final String color, final int appearanceMode) {
         activity.runOnUiThread(() -> {
             final int colorVal = parseColor(color);
