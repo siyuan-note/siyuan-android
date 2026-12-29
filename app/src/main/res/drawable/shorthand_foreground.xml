@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/shorthand_icon"
-    android:inset="18%" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="800"
+    android:viewportHeight="800">
+    <path
+        android:fillColor="#4B78E0"
+        android:pathData="M424,200 H446.3 L423.8,354 H502 A11.8,11.8 0,0 1,512.1 371.9 L378,595 H355.3 L377.8,441 H298.8 A11.8,11.8 0,0 1,288.7 423.1 Z" />
+</vector>
